@@ -1,5 +1,9 @@
 # DDClip
 
+## [⬇ Скачать последнюю версию DDClip для Windows 11 x64 (ZIP)](https://github.com/gddlsd/DDClip/releases/latest/download/DDClip.zip)
+
+Распакуй архив целиком и запусти `DDClip.exe`. [Все версии](https://github.com/gddlsd/DDClip/releases)
+
 **Клипы и запись экрана для Windows 11 x64** · v0.23 · RU / EN
 
 Надоела куча рекламы в программах для клипов? А когда в игре и так каждый кадр на счету, ещё и сама запись начинает грузить комп и лагать?
