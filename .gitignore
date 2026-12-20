@@ -1,0 +1,13 @@
+/build/
+/runtime/
+.vs/
+*.user
+*.log
+*.tmp
+*.bak
+*.ts
+*.mp4
+*.m4a
+*.zip
+Thumbs.db
+Desktop.ini
