@@ -1,5 +1,7 @@
 # DDClip
 
+**Русский** · [English](README.en.md)
+
 ## [⬇ Скачать последнюю версию DDClip для Windows 11 x64 (ZIP)](https://github.com/gddlsd/DDClip/releases/latest/download/DDClip.zip)
 
 Распакуй архив целиком и запусти `DDClip.exe`. [Все версии](https://github.com/gddlsd/DDClip/releases)
