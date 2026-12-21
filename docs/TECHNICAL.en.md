@@ -1,4 +1,4 @@
-# How DDClip 0.23 works
+# How DDClip 0.25 works
 
 [Русский](TECHNICAL.md) · **English** | [README](../README.en.md) · [Guide](GUIDE.en.md) · [Source](../src/DDClip.cs)
 
@@ -19,11 +19,11 @@ The app lives in one C# file targeting .NET Framework. The main `DD` class manag
 | NAudio 1.10.0, WASAPI and Media Foundation | Audio capture, resampling, decoding and playback |
 | Microsoft.VisualBasic.FileIO | Recycle Bin support |
 
-Versions refer to 0.23. Processing is local. DDClip requires no account and doesn't upload clips.
+Versions refer to 0.25. Processing is local. DDClip requires no account and doesn't upload clips.
 
 ## Build from source
 
-Get the source, [PowerShell script](../build.ps1) and [DDClip 0.23 runtime ZIP](https://github.com/gddlsd/DDClip/releases/download/v0.23/DDClip.zip). Extract the ZIP. The script reuses dependencies and assets missing from the source archive and rebuilds the executable from `src/DDClip.cs`.
+Get the source, [PowerShell script](../build.ps1) and [DDClip 0.25 runtime ZIP](https://github.com/gddlsd/DDClip/releases/download/v0.25/DDClip.zip). Extract the ZIP. The script reuses dependencies and assets missing from the source archive and rebuilds the executable from `src/DDClip.cs`.
 
 On Windows 11 x64 with .NET Framework 4.8, open PowerShell at the repository root. Replace the example path with the folder containing NAudio.dll and ffmpeg.exe.
 
@@ -55,7 +55,7 @@ The script calls `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` with `/
 
 ## Other features
 
-- **Shortcuts.** RegisterHotKey delivers WM_HOTKEY. GetAsyncKeyState also checks clip and recording keys. The tray toggle only polls if registration fails to avoid toggling twice.
+- **Shortcuts.** RegisterHotKey delivers WM_HOTKEY. GetAsyncKeyState also checks clip and recording keys. The quick panel only polls if registration fails to avoid toggling twice.
 - **Game folders.** Game uses the foreground process name when its window covers the display, skipping some browsers and system windows. This changes filing only.
 - **Library.** MP4 indexing runs in the background. Search uses the existing index. FFmpeg sends 480-pixel-wide PNG previews through stdout into memory, up to two at a time.
 - **Playback.** WPF MediaElement renders video. FFmpeg extracts two temporary M4A files. ClipMix adjusts gain, limits peaks and sends audio to WaveOutEvent. A timer maintains sync. If extraction fails, MediaElement attempts playback with a single volume control.
@@ -92,6 +92,10 @@ Finished MP4 files default to Videos under DDClip, grouped by process name or De
 
 Startup uses the DDClip value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Use `/tray` to hide the window or `/reset-ui` to request an appearance reset with confirmation and backup. Holding Shift at launch also offers a reset.
 
-## Limits in 0.23
+## Limits in 0.25
 
 Capture uses a fixed codec, the entire monitor and the default output mix. You can't isolate one game's audio. FPS is a target. Actual smoothness depends on load, resolution, encoder and capture method. Leave room for both temporary segments and the final MP4.
+
+## Quick panel and reports
+
+PrepareFloating sets WS_EX_NOACTIVATE. NonActivatingHook handles WM_MOUSEACTIVATE for the panel and player. SlideQuick uses WPF keyframes and respects Windows animation preferences. ReportBug opens a local draft via mailto or lets you copy the text and address. Logs are optional and must be attached manually.

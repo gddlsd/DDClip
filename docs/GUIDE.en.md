@@ -1,4 +1,4 @@
-# Using DDClip 0.23
+# Using DDClip 0.25
 
 [Русский](GUIDE.md) · **English** | [Home](../README.en.md) · [Technical notes](TECHNICAL.en.md)
 
@@ -10,9 +10,26 @@ Below the counter you'll see the encoder, resolution, FPS and bitrate. On the ri
 
 - **F8** saves an MP4. Press twice in a row and DDClip waits for fresh footage before saving again.
 - **F9** starts or stops a full recording. F8 still works. If a previous export is finishing, your next command may take a moment.
-- **Ctrl + Shift + F8** hides or restores the window while DDClip is running. After quitting, launch the EXE again.
+- **Ctrl + Shift + F8** toggles the quick panel while DDClip is running. After quitting, launch the EXE again.
 - Closing the window hides it. Double-click the tray icon to reopen it. Right-click to save a clip, start or stop recording, or exit.
 - Enable startup in the tray to start capturing when you sign in. If you move the app, switch startup off and back on to update the path.
+
+## What's new in 0.25
+
+Press **Ctrl + Shift + F8** to slide out the quick panel on the left. Watch one of your last three clips, check how much replay time you have or start recording the match. Press again to hide it. If you changed the old tray shortcut, your binding carries over.
+
+![The quick panel slides in from the left and back out](screenshots/panel.gif)
+
+Found a bug? Click the red bug next to the language switch. You'll get an email template with your DDClip version and capture settings. Review it and send it yourself. Logs aren't attached automatically.
+
+![Report a bug button between Settings and the language switch](screenshots/report.png)
+
+**Fixes since 0.23**
+
+- The shortcut no longer pulls the main window into the foreground. The panel and quick player open without taking focus from the game. Click **Open DDClip** for the full window.
+- Pressing the shortcut again mid-animation reverses the panel from its current position without snapping back to the edge.
+
+Borderless mode works best. Exclusive fullscreen may hide the panel, and some games lock the cursor.
 
 ## 2. Capture & audio
 
@@ -43,7 +60,7 @@ Open the DDClip folder under Videos. Choosing a new folder changes where future 
 
 ### Changing shortcuts
 
-Click the shortcut for clipping, recording or toggling the window. Press a key alone or with Ctrl, Alt, Shift or Win. Each action needs its own shortcut. If another app uses it, try a different combination. Esc keeps the previous setting.
+Click the shortcut for clipping, recording or toggling the quick panel. Press a key alone or with Ctrl, Alt, Shift or Win. Each action needs its own shortcut. If another app uses it, try a different combination. Esc keeps the previous setting.
 
 ### Recording game audio and voice
 
@@ -121,7 +138,7 @@ In **Settings → Appearance**, click a swatch to change the background, panels,
 | One game stops capture | Try windowed mode. Display mode and game restrictions affect capture and overlays |
 | Missing clip | Check the counter and both drives. During interruptions a request can wait up to 15 seconds |
 | Missing game sound | Match the game's output to the Windows default and check System in DDClip |
-| Window won't open | Use the toggle shortcut or double-click the tray icon. A second instance is blocked |
+| Window won't open | Click Open DDClip in the quick panel or double-click the tray icon. A second instance is blocked |
 | Unusable interface | Exit completely. Hold Shift while launching and confirm the appearance reset. A backup is kept |
 
 Still stuck? Email [g1.switchh@gmail.com](mailto:g1.switchh@gmail.com) with your version, game, window mode, capture settings and approximate failure time. Find `ui.log` and `log.txt` in `%LOCALAPPDATA%\DDClip`. Remove private paths and filenames before sharing excerpts.
