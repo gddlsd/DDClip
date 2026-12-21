@@ -409,12 +409,13 @@ B(actions,L("Выбрать","Choose"),ChooseTone);
 B(actions,L("Слушать","Preview"),PlayTone);
 B(actions,L("Сброс","Reset"),delegate{if(importing)return;try{StopTone();File.Delete(toneFile);File.Delete(toneName);ToneLabel();}catch(Exception e){MessageBox.Show(this,e.Message,"DDClip");}});}
 void Build(){
+CloseQuick();
 var background=new Grid();Content=background;backdrop=new Image{Stretch=Stretch.UniformToFill};background.Children.Add(backdrop);background.Children.Add(new Border{Background=veil});
 var shell=new StackPanel{Width=960,MinHeight=660,Margin=new Thickness(16),HorizontalAlignment=HorizontalAlignment.Center};var scale=new Viewbox{Stretch=Stretch.Uniform,Child=shell,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};background.Children.Add(scale);
 var header=Row(shell);header.Margin=new Thickness(6,0,0,8);header.Children.Add(HeaderLogo());var brand=T(" DDClip",32,white,true);brand.Width=193;header.Children.Add(brand);
 var mainTabs=TabBar(header,169,out mainMark);var mainHost=new Grid{ClipToBounds=true};shell.Children.Add(mainHost);views=new[]{new StackPanel(),new StackPanel(),new StackPanel()};nav=new Button[3];var labels=enUI?new[]{"Home","Clips","Settings"}:new[]{L("Главная","Home"),L("Клипы","Clips"),L("Настройки","Settings")};
 for(int i=0;i<3;i++){int j=i;nav[i]=B(mainTabs,labels[i],()=>Navigate(j));nav[i].Width=169;mainHost.Children.Add(views[i]);}
-header.Children.Add(new Border{Width=56});var lang=B(header,enUI?"RU":"EN",delegate{FinishKey();enUI=!enUI;SaveUI();Build();TrayText();});lang.Width=90;lang.ToolTip=L("English","Русский");
+BugButton(header);var lang=B(header,enUI?"RU":"EN",delegate{FinishKey();enUI=!enUI;SaveUI();Build();TrayText();});lang.Width=90;lang.ToolTip=L("English","Русский");
 var homePage=views[0];var top=Row(homePage);var left=Card(top,590);var right=Card(top,344);
 left.Children.Add(T(L("ЗАХВАТ ЭКРАНА","SCREEN CAPTURE"),14,accent,true));
 left.Children.Add(state=T(L("Подключение…","Connecting…"),31,white,true));
@@ -427,6 +428,7 @@ right.Children.Add(keyStatus=T(L("Последнее нажатие   ·   —",
 shortcut=T("",16,white,true);shortcut.TextTrimming=TextTrimming.CharacterEllipsis;shortcut.ToolTip=prefs[2]+"   /   "+prefs[3];shortcut.Text=L("Клип ","Clip ")+prefs[2]+L("   Запись ","   Record ")+prefs[3];right.Children.Add(shortcut);
 right.Children.Add(health=T("",15,muted));health.TextWrapping=TextWrapping.Wrap;
 B(right,L("Открыть папку","Open folder"),OpenFolder);
+
 var latest=Row(homePage);var h=T(L("Последние клипы","Recent clips"),23,white,true);h.Width=754;latest.Children.Add(h);B(latest,L("Все клипы   →","All clips   →"),()=>Navigate(1));recent=Row(homePage);
 var library=views[1];Filters(library);var pager=Row(library);pager.Children.Add(stats=T("",15,muted));stats.Width=518;B(pager,L("Папка клипов","Open folder"),OpenFolder);prev=B(pager,"‹",delegate{clipPage--;RenderLibrary();});pager.Children.Add(pageText=T("",16,white,true));pageText.TextAlignment=TextAlignment.Center;pageText.Width=82;next=B(pager,"›",delegate{clipPage++;RenderLibrary();});
 gallery=new WrapPanel{Width=950};library.Children.Add(gallery);
@@ -439,7 +441,7 @@ mic.Click+=delegate{device.IsEnabled=mic.IsChecked==true;if(proc!=null)UpdateSou
 keys.Children.Add(T(L("Повтор и клавиши","Replay and shortcuts"),21,white,true));
 var row=Row(keys);row.Children.Add(T(L("Повтор","Replay"),14,white));var length=new ComboBox{ItemsSource=new[]{15,30,60,120,180,300},SelectedItem=seconds,Width=65,Margin=new Thickness(6)};length.SelectionChanged+=delegate{seconds=(int)length.SelectedItem;prefs[1]=seconds.ToString();Save();};row.Children.Add(length);row.Children.Add(T(L("сек.","sec."),14,muted));
 KeyPicker(Row(keys),2,L("Клип","Clip"));KeyPicker(Row(keys),3,L("Запись","Record"));
-KeyPicker(Row(keys),OpenKey,L("Скрыть / открыть","Hide / show"));
+KeyPicker(Row(keys),OpenKey,L("Мини-панель","Quick panel"));
 ToneUI(keys);var hudRow=Row(panes[1]);var layout=Card(hudRow,456);var preferences=Card(hudRow,468);layout.Children.Add(T(L("Положение на экране","Screen position"),21,white,true));PositionPicker(layout);
 var symbol=new Image{Source=logo,Width=90,Height=90};symbol.Margin=new Thickness(10,28,10,24);layout.Children.Add(symbol);
 preferences.Children.Add(T(L("Индикатор","Indicator"),21,white,true));var visible=new CheckBox{Content=L("Показывать оверлей","Show overlay"),IsChecked=showHud,Foreground=white,Margin=new Thickness(6,12,6,9),FontSize=16};preferences.Children.Add(visible);
@@ -465,14 +467,213 @@ trayTypeface=face;trayFonts=fonts;
 }catch{}}
 void TrayText(){TrayFont();var labels=enUI?new[]{"Open","Save clip","Start / stop recording","Exit"}:new[]{L("Открыть","Open"),L("Сохранить клип","Save clip"),L("Запись вкл / выкл","Start / stop recording"),L("Выход","Exit")};for(int i=0;i<4;i++)tray.ContextMenuStrip.Items[i].Text=labels[i];}
 DD(){
-Title="DDClip 0.23";Width=1100;Height=740;MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;smallIcon=new D.Icon(home+"DDClip.ico",F.SystemInformation.SmallIconSize);largeIcon=new D.Icon(home+"DDClip.ico",F.SystemInformation.IconSize);Icon=Imaging.CreateBitmapSourceFromHIcon(largeIcon.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());logo=new BitmapImage(new Uri(home+"logo.png"));seconds=int.Parse(prefs[1]);LoadUI();ComboStyle();SizeChanged+=delegate{LayoutSize();};
+Title="DDClip 0.25";Width=1100;Height=740;MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;smallIcon=new D.Icon(home+"DDClip.ico",F.SystemInformation.SmallIconSize);largeIcon=new D.Icon(home+"DDClip.ico",F.SystemInformation.IconSize);Icon=Imaging.CreateBitmapSourceFromHIcon(largeIcon.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());logo=new BitmapImage(new Uri(home+"logo.png"));seconds=int.Parse(prefs[1]);LoadUI();ComboStyle();SizeChanged+=delegate{LayoutSize();};
 emblem=Symbol(30,Brushes.WhiteSmoke,true);overlay=new Window{WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,ShowActivated=false,Topmost=true,Width=46,Height=46,Content=emblem};overlay.SourceInitialized+=delegate{hud=new WindowInteropHelper(overlay).Handle;SetStyle(hud,-20,GetStyle(hud,-20)|0x080000A0);HudVisibility();};
 Build();
 SourceInitialized+=delegate{Square(this);handle=new WindowInteropHelper(this).Handle;WindowIcons(handle);HwndSource.FromHwnd(handle).AddHook(Hook);Bind();};
 tray=new F.NotifyIcon{Icon=smallIcon,Text="DDClip",Visible=true,ContextMenuStrip=new F.ContextMenuStrip()};tray.DoubleClick+=delegate{Open();};tray.ContextMenuStrip.Items.Add(L("Открыть","Open"),null,delegate{Open();});tray.ContextMenuStrip.Items.Add(L("Сохранить клип","Save clip"),null,delegate{SaveClip();});tray.ContextMenuStrip.Items.Add(L("Запись вкл / выкл","Start / stop recording"),null,delegate{Record();});tray.ContextMenuStrip.Items.Add(L("Выход","Exit"),null,delegate{if(busy||manual||exports>0){Open();note.Text=L("Сначала заверши запись и дождись сохранения.","Finish recording and wait for saving to complete.");return;}quit=true;Close();});TrayText();
-Closing+=delegate(object o,System.ComponentModel.CancelEventArgs e){if(!quit){e.Cancel=true;Hide();return;}if(monitorUI!=null)monitorUI.Dispose();keysTimer.Stop();Unbind();timer.Stop();Stop();StopTone();tray.Dispose();if(trayTypeface!=null)trayTypeface.Dispose();if(trayFonts!=null)trayFonts.Dispose();overlay.Close();Application.Current.Shutdown();};
-keysTimer.Interval=TimeSpan.FromMilliseconds(15);keysTimer.Tick+=delegate{PollKeys();};keysTimer.Start();timer.Interval=TimeSpan.FromMilliseconds(350);timer.Tick+=delegate{Interlocked.Exchange(ref uiBeat,Stopwatch.GetTimestamp());uiStep="capture";try{Tick();}finally{uiStep="dispatcher";}};MonitorUI();timer.Start();}
+Closing+=delegate(object o,System.ComponentModel.CancelEventArgs e){if(!quit){e.Cancel=true;Hide();return;}if(monitorUI!=null)monitorUI.Dispose();keysTimer.Stop();Unbind();timer.Stop();Stop();StopTone();CloseQuick();tray.Dispose();if(trayTypeface!=null)trayTypeface.Dispose();if(trayFonts!=null)trayFonts.Dispose();overlay.Close();Application.Current.Shutdown();};
+keysTimer.Interval=TimeSpan.FromMilliseconds(15);keysTimer.Tick+=delegate{PollKeys();};keysTimer.Start();timer.Interval=TimeSpan.FromMilliseconds(350);timer.Tick+=delegate{Interlocked.Exchange(ref uiBeat,Stopwatch.GetTimestamp());uiStep="capture";try{Tick();UpdateQuick();}finally{uiStep="dispatcher";}};MonitorUI();timer.Start();}
+
+const string SupportEmail="g1.switchh@gmail.com";
+string ReportTemplate(){
+return "DDClip 0.25 | "+summary.Text+"\r\n"+
+L("Игра и режим окна: \r\nВидеокарта: \r\nКак повторить: \r\nЧто ожидалось: \r\nЧто произошло: \r\nВремя сбоя: ",
+"Game and display mode: \r\nGPU: \r\nSteps to reproduce: \r\nExpected: \r\nWhat happened: \r\nTime of issue: ");
+}
+void ReportBug(){
+CloseQuick();
+var list=new StackPanel{Width=500,Margin=new Thickness(18)};
+var dlg=new Window{Title=L("Сообщить об ошибке","Report a bug"),Owner=this,Icon=Icon,FontFamily=FontFamily,
+Background=canvas,Content=new Viewbox{Child=list,StretchDirection=StretchDirection.DownOnly},SizeToContent=SizeToContent.WidthAndHeight,
+MaxHeight=SystemParameters.WorkArea.Height*.94,MaxWidth=SystemParameters.WorkArea.Width*.94,
+WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
+dlg.SourceInitialized+=delegate{Square(dlg);};
+list.Children.Add(T(L("Сообщить об ошибке","Report a bug"),22,white,true));
+var address=new TextBox{Text=SupportEmail,IsReadOnly=true,FontSize=18,BorderThickness=new Thickness(0),Background=canvas,Foreground=accent,Margin=new Thickness(5)};
+list.Children.Add(address);
+var explain=T(L("Заполни шаблон и отправь его на почту. Можно приложить фрагмент log.txt или ui.log, если они есть. Удали личные данные из журналов перед отправкой.",
+"Fill in the template and email it to me. You can include an excerpt from log.txt or ui.log if available. Remove private details from logs before sharing."),14,muted);
+explain.TextWrapping=TextWrapping.Wrap;list.Children.Add(explain);
+var report=new TextBox{Text=ReportTemplate(),Height=196,TextWrapping=TextWrapping.Wrap,AcceptsReturn=true,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
+Padding=new Thickness(10),Margin=new Thickness(5),Foreground=white,Background=controlsColor,BorderThickness=new Thickness(0),FontSize=15,CaretBrush=white};
+list.Children.Add(report);
+var status=T(L("Письмо отправляешь ты. Вложения не добавляются автоматически.","You send the email yourself. Files are never attached automatically."),13,muted);
+status.TextWrapping=TextWrapping.Wrap;
+var buttons=Row(list);
+Action<string> copy=value=>{try{Clipboard.SetText(value);status.Text=L("Скопировано","Copied");}
+catch{status.Text=L("Выдели текст и скопируй вручную.","Select the text and copy it manually.");}};
+B(buttons,L("Копировать адрес","Copy email"),()=>copy(SupportEmail));
+B(buttons,L("Копировать текст","Copy text"),()=>copy(report.Text));
+B(buttons,L("Журналы","Open logs"),delegate{try{Process.Start("explorer.exe",Q(cache));}catch(Exception e){status.Text=e.Message;}});
+foreach(Button b in buttons.Children){b.Width=156;b.Padding=new Thickness(6,9,6,9);}
+B(list,L("Открыть в почтовом приложении","Open in email app"),delegate{
+try{
+var uri="mailto:"+SupportEmail+"?subject=DDClip%200.25%20-%20Bug%20report&body="+Uri.EscapeDataString(report.Text);
+if(uri.Length>1900){status.Text=L("Длинное письмо. Скопируй текст и адрес в почту вручную.","Long message. Copy the text and address into your email app.");return;}
+Process.Start(new ProcessStartInfo(uri){UseShellExecute=true});
+status.Text=L("Если почта не открылась, скопируй адрес и текст вручную.","If your email app didn't open, copy the address and message manually.");
+}catch{status.Text=L("Не удалось открыть почту. Скопируй адрес и текст вручную.","Could not open mail. Copy the address and message manually.");}
+},true);
+list.Children.Add(status);dlg.ShowDialog();
+}
+
+// The quick panel and its player must never activate the desktop application.
+Window quick,quickPlayer;
+TextBlock quickTime,quickInfo,quickNote;
+Button quickSave,quickRecord;
+Border quickBar;
+StackPanel quickClips;
+IntPtr NonActivatingHook(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+if(msg==0x21){handled=true;return new IntPtr(3);} // WM_MOUSEACTIVATE -> MA_NOACTIVATE
+return IntPtr.Zero;
+}
+void PrepareFloating(Window window,bool player){
+window.WindowStyle=WindowStyle.None;window.ResizeMode=ResizeMode.NoResize;
+window.ShowInTaskbar=false;window.ShowActivated=false;window.Topmost=true;
+window.Focusable=false;
+window.PreviewGotKeyboardFocus+=delegate(object sender,K.KeyboardFocusChangedEventArgs e){e.Handled=true;};
+window.WindowStartupLocation=WindowStartupLocation.Manual;
+window.SourceInitialized+=delegate{
+var h=new WindowInteropHelper(window).Handle;
+SetStyle(h,-20,GetStyle(h,-20)|0x08000080); // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+HwndSource.FromHwnd(h).AddHook(NonActivatingHook);
+SetWindowDisplayAffinity(h,17);Square(window);
+PositionFloating(window,player);
+};
+}
+void PositionFloating(Window window,bool player){
+var h=new WindowInteropHelper(window).Handle;
+Box area;
+if(!bounds.TryGetValue(screen,out area)){
+var r=F.Screen.FromHandle(GetForegroundWindow()).Bounds;area=new Box{l=r.Left,r=r.Right,t=r.Top,b=r.Bottom};}
+var scale=HwndSource.FromHwnd(h).CompositionTarget.TransformToDevice.M11;
+int width=area.r-area.l,height=area.b-area.t;
+double size=Math.Min(scale,Math.Min((width-32)/window.Width,(height-32)/window.Height));
+int cx=(int)(window.Width*size),cy=(int)(window.Height*size);
+SetWindowPos(h,new IntPtr(-1),area.l+(player?(width-cx)/2:0),area.t+(height-cy)/2,cx,cy,0x0210);
+}
+TranslateTransform quickShift;
+bool slidingOut;
+int slideRevision;
+void SlideQuick(bool opening){
+if(quick==null)return;
+if(!opening&&quickPlayer!=null){CloseQuick();return;}
+int revision=++slideRevision;
+slidingOut=!opening;
+var panel=(Border)quick.Content;
+panel.IsHitTestVisible=opening;
+var shift=quickShift;
+double start=shift.X;
+double finish=opening?0:-404;
+shift.BeginAnimation(TranslateTransform.XProperty,null);
+shift.X=finish;
+if(!SystemParameters.ClientAreaAnimation||Math.Abs(start-finish)<.1){
+if(!opening)CloseQuick();
+return;
+}
+var motion=new A.DoubleAnimationUsingKeyFrames{FillBehavior=A.FillBehavior.Stop};
+motion.KeyFrames.Add(new A.LinearDoubleKeyFrame(start,A.KeyTime.FromTimeSpan(TimeSpan.Zero)));
+Action<double,int,A.EasingMode> point=(value,ms,mode)=>{
+motion.KeyFrames.Add(new A.EasingDoubleKeyFrame(value,A.KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)),
+new A.CubicEase{EasingMode=mode}));};
+if(opening){
+point(9,195,A.EasingMode.EaseOut);
+point(-3,275,A.EasingMode.EaseInOut);
+point(0,355,A.EasingMode.EaseInOut);
+}else{
+point(Math.Min(10,start+5),50,A.EasingMode.EaseOut);
+point(finish,230,A.EasingMode.EaseIn);
+motion.Completed+=delegate{if(revision==slideRevision&&slidingOut)CloseQuick();};
+}
+shift.BeginAnimation(TranslateTransform.XProperty,motion);
+}
+void DismissQuick(){if(!slidingOut)SlideQuick(false);}
+
+Button BugButton(Panel host){
+var b=B(host,"",ReportBug);
+b.Width=44;b.Height=42;b.Margin=new Thickness(6,4,6,4);b.Padding=new Thickness(8);
+b.Background=Brushes.Transparent;
+var icon=new System.Windows.Shapes.Path{
+Data=Geometry.Parse("M7,2 L9,5 M17,2 L15,5 M3,7 L5,10 M19,10 L21,7 M2,14 L6,14 M18,14 L22,14 M3,21 L6,18 M18,18 L21,21"),
+Stroke=C("#F05856"),StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round};
+var g=new Grid{Width=24,Height=24};
+g.Children.Add(icon);
+g.Children.Add(new System.Windows.Shapes.Path{Fill=icon.Stroke,Data=Geometry.Parse("M7,8 C7,1 17,1 17,8 Z M5,9 H19 V15 C19,19 16,22 13,22 V13 H11 V22 C8,22 5,19 5,15 Z")});
+b.Content=g;
+var text=L("Сообщить об ошибке","Report a bug");
+b.ToolTip=text;ToolTipService.SetInitialShowDelay(b,250);
+System.Windows.Automation.AutomationProperties.SetName(b,text);
+return b;
+}
+void CloseQuick(){
+slideRevision++;slidingOut=false;quickShift=null;
+if(quickPlayer!=null)quickPlayer.Close();
+if(quick!=null)quick.Close();
+quick=null;quickClips=null;quickTime=quickInfo=quickNote=null;quickRecord=quickSave=null;quickBar=null;
+}
+void UpdateQuick(){
+if(quick==null||!quick.IsVisible)return;
+quickTime.Text=manual?L("Запись  ","Recording  ")+(DateTime.Now-started).ToString(@"hh\:mm\:ss"):state.Text;
+quickInfo.Text=FrameSize("×")+"   ·   "+fps+" FPS   ·   "+rate+L(" Мбит/с"," Mbps")+
+"\n"+L("Микрофон  ","Mic  ")+(mic.IsChecked!=true?L("выкл.","off"):micFeed==null?L("нет сигнала","unavailable"):Db(micLevel))+
+(manual?L("    Повтор  ","    Replay  ")+available+"/"+seconds+L(" с"," s"):"");
+quickNote.Text=note.Text;
+quickBar.Width=322*Math.Min(1d,available/(double)seconds);
+quickRecord.Content=(manual?L("Стоп","Stop"):L("Запись","Record"))+"  "+prefs[3];
+quickSave.IsEnabled=proc!=null&&!busy;quickRecord.IsEnabled=manual||quickSave.IsEnabled;
+}
+void FillQuick(){
+if(quickClips==null)return;
+quickClips.Children.Clear();
+if(catalog.Length==0)quickClips.Children.Add(T(L("Пока нет клипов","No clips yet"),15,muted));
+foreach(var entry in catalog.Take(3)){
+var file=entry;var path=file.FullName;
+var b=B(quickClips,"",delegate{
+if(!File.Exists(path)){note.Text=L("Файл не найден","File not found");Refresh();return;}
+quick.Hide();
+try{Play(path,false,true);}
+catch(Exception ex){Diagnostic("Quick player",ex);if(quickPlayer!=null)quickPlayer.Close();quick.Show();note.Text=L("Не удалось открыть клип","Could not open clip");UpdateQuick();}
+});
+b.Focusable=false;b.Padding=new Thickness(6);b.Background=surface;
+var row=new StackPanel{Orientation=Orientation.Horizontal};
+var image=new Image{Width=98,Height=56,Stretch=Stretch.UniformToFill};
+row.Children.Add(image);Preview(path,image,generation);
+var desc=new StackPanel{Width=208,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(5,0,0,0)};
+var label=T(Path.GetFileNameWithoutExtension(path),15,white,true);label.TextTrimming=TextTrimming.CharacterEllipsis;
+var detail=T(file.CreationTime.ToString("dd.MM  HH:mm")+"   "+file.Directory.Name,13,muted);
+detail.TextTrimming=TextTrimming.CharacterEllipsis;
+desc.Children.Add(label);desc.Children.Add(detail);row.Children.Add(desc);b.Content=row;
+}
+}
+void ShowQuick(){
+var body=new StackPanel{Width=332};
+var head=Row(body);
+head.Children.Add(Symbol(28,accent,false));
+var name=T(" DDClip",22,white,true);name.Width=130;head.Children.Add(name);
+var hot=T(prefs[OpenKey],13,muted);hot.Width=106;hot.TextTrimming=TextTrimming.CharacterEllipsis;head.Children.Add(hot);
+var close=B(head,"×",DismissQuick);close.Width=36;close.Padding=new Thickness(4);close.FontSize=20;
+body.Children.Add(quickTime=T("",23,white,true));quickTime.TextTrimming=TextTrimming.CharacterEllipsis;
+var track=new Grid{Height=4,Background=controlsColor,Margin=new Thickness(5,7,5,8)};
+track.Children.Add(quickBar=new Border{Background=accent,Width=0,HorizontalAlignment=HorizontalAlignment.Left});body.Children.Add(track);
+body.Children.Add(quickInfo=T("",14,muted));quickInfo.TextTrimming=TextTrimming.CharacterEllipsis;
+var row=Row(body);
+quickSave=B(row,L("Клип  ","Clip  ")+prefs[2],SaveClip,true);quickRecord=B(row,"",Record);
+quickSave.Width=quickRecord.Width=158;
+body.Children.Add(quickNote=T("",13,muted));quickNote.TextTrimming=TextTrimming.CharacterEllipsis;quickNote.Height=23;
+body.Children.Add(T(L("Последние клипы","Recent clips"),17,accent,true));
+quickClips=new StackPanel{Height=230};body.Children.Add(quickClips);
+B(body,L("Открыть DDClip","Open DDClip"),Open,true).Focusable=false;
+foreach(var control in new[]{close,quickSave,quickRecord})control.Focusable=false;
+quickShift=new TranslateTransform(-404,0);
+quick=new Window{Width=404,Height=580,WindowStyle=WindowStyle.None,AllowsTransparency=true,FontFamily=FontFamily,Background=Brushes.Transparent,
+Content=new Border{Background=canvas,Margin=new Thickness(16,0,16,0),RenderTransform=quickShift,BorderBrush=accent,BorderThickness=new Thickness(3,0,0,0),Padding=new Thickness(16),
+Child=new Viewbox{Child=body,StretchDirection=StretchDirection.DownOnly}}};
+PrepareFloating(quick,false);FillQuick();quick.Show();UpdateQuick();SlideQuick(true);
+}
+
 void Open(){
+CloseQuick();
 if(!IsVisible)Show();
 if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
 Activate();
@@ -584,9 +785,9 @@ void Hot(int i){
 if(editing!=0||quit||i<2||i>OpenKey)return;
 if(i==OpenKey){
 if(!IsEnabled)return;
-bool hide=IsVisible&&WindowState!=WindowState.Minimized;
-keyStatus.Text=prefs[i]+"   ·   "+DateTime.Now.ToString("HH:mm:ss")+"   ·   "+(hide?L("В трей","Hide"):L("Открыть","Show"));
-if(hide)Hide();else Open();
+bool hide=quick!=null&&!slidingOut;
+keyStatus.Text=prefs[i]+"   ·   "+DateTime.Now.ToString("HH:mm:ss")+"   ·   "+(hide?L("Панель скрыта","Panel hidden"):L("Мини-панель","Quick panel"));
+if(hide)DismissQuick();else if(quick!=null)SlideQuick(true);else ShowQuick();
 return;
 }
 if(clockKeys.ElapsedMilliseconds-fired[i]<350)return;
@@ -656,7 +857,7 @@ int Num(string path){return int.Parse(Path.GetFileNameWithoutExtension(path));}
 void Tick(){
 game=Game();
 if(modeChange!=DateTime.MinValue&&DateTime.UtcNow>=modeChange){
-modeChange=DateTime.MinValue;Screens();}
+modeChange=DateTime.MinValue;Screens();if(quick!=null)PositionFloating(quick,false);if(quickPlayer!=null)PositionFloating(quickPlayer,true);}
 
 if(proc!=null&&(proc.HasExited||broken==proc)){Recover();return;}
 if(proc!=null&&++deviceTick%2==0)UpdateSources();
@@ -793,7 +994,7 @@ RenderLibrary();
 }));});}
 int scanId;
 void RenderLibrary(){
-generation++;
+generation++;FillQuick();
 if(current!=1){
 recent.Children.Clear();
 if(catalog.Length==0){var blank=Card(recent,934);blank.Children.Add(T(L("Здесь появятся последние клипы","Recent clips will appear here"),17,muted));}
@@ -1069,8 +1270,8 @@ button.Click+=delegate{toggle();};
 w.PreviewKeyDown+=(o,e)=>{if(e.Key==K.Key.F11||(expanded&&e.Key==K.Key.Escape)){e.Handled=true;if(!e.IsRepeat)toggle();}};
 }
 int exports;
-void Play(string path,bool edit=false){
-var p=new DockPanel{Margin=new Thickness(16)};var w=new Window{Icon=Icon,Title=Path.GetFileName(path),Width=920,Height=580,MinWidth=650,MinHeight=390,FontFamily=FontFamily,Background=canvas,Content=p,Owner=this,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+void Play(string path,bool edit=false,bool floating=false){
+var p=new DockPanel{Margin=new Thickness(16)};var w=new Window{Icon=Icon,Title=Path.GetFileName(path),Width=920,Height=580,MinWidth=650,MinHeight=390,FontFamily=FontFamily,Background=canvas,Content=p,Owner=floating?null:this,WindowStartupLocation=WindowStartupLocation.CenterOwner};
 var controls=new StackPanel{Width=760};var fit=new Viewbox{Child=controls,Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly};DockPanel.SetDock(fit,Dock.Bottom);p.Children.Add(fit);
 var v=new MediaElement{HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,Stretch=Stretch.Uniform,LoadedBehavior=MediaState.Manual,IsMuted=true,Volume=0,ScrubbingEnabled=true};p.Children.Add(v);
 var seek=new Slider{Maximum=1,Margin=new Thickness(8),IsMoveToPointEnabled=true,IsEnabled=false};var transport=new StackPanel();controls.Children.Add(transport);var timeline=new DockPanel();transport.Children.Add(timeline);
@@ -1132,7 +1333,14 @@ var trim=B(timeline,"",()=>{if(saving)return;edit=!edit;editFit.Visibility=edit?
 trim.Content=new TextBlock{Text="\uE8C6",FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),FontSize=16};
 trim.ToolTip=L("Обрезать клип","Trim clip");trim.Padding=new Thickness(0);trim.Width=38;trim.Height=32;DockPanel.SetDock(trim,Dock.Right);
 
-ExpandButton(w,timeline,v,controls,transport,hint,expanded=>{
+if(floating){
+quickPlayer=w;w.MinWidth=w.MinHeight=0;PrepareFloating(w,true);
+trim.Visibility=Visibility.Collapsed;
+var back=B(timeline,L("Назад","Back"),delegate{w.Close();if(quick!=null){quick.Show();UpdateQuick();}});
+back.Focusable=false;back.Padding=new Thickness(10,4,10,4);DockPanel.SetDock(back,Dock.Right);
+var dismiss=B(timeline,"×",CloseQuick);dismiss.Focusable=false;dismiss.Padding=new Thickness(8,3,8,3);DockPanel.SetDock(dismiss,Dock.Right);
+w.Closed+=delegate{quickPlayer=null;};
+}else ExpandButton(w,timeline,v,controls,transport,hint,expanded=>{
 trim.Visibility=expanded?Visibility.Collapsed:Visibility.Visible;
 editFit.Visibility=edit&&!expanded?Visibility.Visible:Visibility.Collapsed;
 });timeline.Children.Add(seek);
@@ -1159,4 +1367,6 @@ volume.ValueChanged+=delegate{v.Volume=volume.Value;};r.Children.Add(volume);v.S
 try{mix=new ClipMix(tracks){SystemGain=gains[0],MicGain=gains[1]};output=new WaveOutEvent{DesiredLatency=80,NumberOfBuffers=3};output.Init(new SampleToWaveProvider16(mix));v.Source=new Uri(path);v.Pause();}
 catch(Exception e){clock.Text=L("Ошибка звука: ","Audio error: ")+e.Message;}}));});}
 }
+
+
 
