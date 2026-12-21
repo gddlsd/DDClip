@@ -6,7 +6,24 @@
 
 Extract the whole ZIP and run `DDClip.exe`. [All releases](https://github.com/gddlsd/DDClip/releases)
 
-**Instant replay and screen recording for Windows 11 x64** · v0.23 · RU / EN
+**Instant replay and screen recording for Windows 11 x64** · v0.25 · RU / EN
+
+## What's new in 0.25
+
+Press **Ctrl + Shift + F8** to slide out the quick panel on the left. Watch one of your last three clips, check how much replay time you have or start recording the match. Press again to hide it. If you changed the old tray shortcut, your binding carries over.
+
+![The quick panel slides in from the left and back out](docs/screenshots/panel.gif)
+
+Found a bug? Click the red bug next to the language switch. You'll get an email template with your DDClip version and capture settings. Review it and send it yourself. Logs aren't attached automatically.
+
+![Report a bug button between Settings and the language switch](docs/screenshots/report.png)
+
+**Fixes since 0.23**
+
+- The shortcut no longer pulls the main window into the foreground. The panel and quick player open without taking focus from the game. Click **Open DDClip** for the full window.
+- Pressing the shortcut again mid-animation reverses the panel from its current position without snapping back to the edge.
+
+Borderless mode works best. Exclusive fullscreen may hide the panel, and some games lock the cursor.
 
 Tired of ads in clipping apps? Ever had your recorder start lagging right when you needed every frame you could get?
 
@@ -45,7 +62,7 @@ You'll need **Windows 11 x64**, **.NET Framework 4.8** and **an NVIDIA GPU with 
 | --- | --- |
 | **F8** | Save the last 15 seconds to 5 minutes, depending on your settings |
 | **F9** | Start recording, then press again to stop and save |
-| **Ctrl + Shift + F8** | Hide the window in the tray or bring it back |
+| **Ctrl + Shift + F8** | Show or hide the quick panel |
 | **F11** in the player | Toggle expanded view with a small margin |
 | **Esc** in the player | Leave expanded view |
 
@@ -81,4 +98,4 @@ Just want the ending? Click the scissors, set the start and end, preview the sel
 
 Found a bug or have an idea? Send it to [g1.switchh@gmail.com](mailto:g1.switchh@gmail.com). Tell me which game you were playing, what you pressed and what happened. Screenshots and short clips help. Check for private details before sharing.
 
-_Screenshots show DDClip 0.23 with sample videos and the Russian UI. Folder names, audio levels and disk usage are examples._
+_Screenshots show DDClip 0.23 and 0.25 with sample videos and the Russian UI. Folder names, audio levels and disk usage are examples._
