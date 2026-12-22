@@ -14,7 +14,8 @@ Extract the entire folder and run `DDClip.exe`. Requires an NVIDIA GPU with H.26
 
 - **No repeated footage.** Set a two-minute replay, save a clip and press the shortcut again 30 seconds later. The second file will be about 30 seconds long.
 - **Alt+Z gives you a cursor.** It appears over the quick panel. Close the panel to return control to the game.
-- **The core moved from C# to Rust.** Three recording modes, fewer folder scans in the tray, MP4 export on a separate thread and a shared thumbnail cache.
+- **We moved the core from C# to Rust.** Pick one of three recording modes to suit your PC.
+- **We reduced background work.** With both windows hidden, DDClip saves clips without scanning the entire library again. The panel and gallery share a thumbnail cache, and MP4 export runs on a separate thread.
 - **F11 enlarges the video.** The background blurs around the clip. Seeking and both volume controls stay visible.
 
 [Full changelog by version](CHANGELOG.en.md)
