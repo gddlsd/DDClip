@@ -1,4 +1,4 @@
-# DDClip 0.28.5 · User guide
+# DDClip 0.29 Rust · User guide
 
 [Русский](GUIDE.md) · **English** · [DDClip](../README.en.md) · [Changelog](../CHANGELOG.en.md)
 
@@ -42,7 +42,12 @@ Filter by folder, search by name or change sorting. Folders use the foreground w
 
 ![Library](screenshots/clips.en.png)
 
-Space pauses, F11 expands the player and Esc restores it. Each track goes from 0 to 200%. Click its percentage to reset. Boosting can distort audio. To trim, click the scissors, set start and end, preview the selection and save a copy. Playback gain does not change the MP4.
+Space pauses playback. F11 expands the player and Esc restores it. Use ← and → to browse. Open Edit, select a range and adjust system and mic levels independently from 0 to 200%. Preview it, then click Save copy. The new Mix MP4 has one stereo track. The original keeps both tracks.
+
+- Drag the two handles, mark the current playback position or enter times in seconds. Check the duration, preview the selected range or reset to the full clip and original levels.
+- Adjust system and microphone levels separately from 0 to 200%. Save copy creates a Mix MP4 alongside the original with one stereo AAC track. A limiter controls loud peaks. Your original keeps its separate tracks.
+- Audio-only edits copy the video without re-encoding. Trimming uses H.264 NVENC. Export runs in the background at below-normal priority.
+- Reopen a Mix copy to trim it or adjust its combined volume. Use the original to rebalance the two sources.
 
 ![Player and trim controls](screenshots/editor.en.png)
 
