@@ -165,7 +165,7 @@ pub fn install(w: &Window) {
             32,
             LR_LOADFROMFILE,
         );
-        let text = wide("DDClip · Rust 0.28.5");
+        let text = wide("DDClip 0.29 Rust");
         n.szTip[..text.len()].copy_from_slice(&text);
         Shell_NotifyIconW(NIM_ADD, &n);
         DestroyIcon(n.hIcon);
@@ -523,7 +523,7 @@ pub fn choose(v: &Value) -> Option<String> {
     .map(|p| p.display().to_string())
 }
 pub fn mail(c: &Config) {
-    let url=format!("mailto:g1.switchh@gmail.com?subject=DDClip%200.28.5%20Rust&body={}x{}%20%7C%20{}%20FPS%20%7C%20{}%20Mbps%20%7C%20{}%20s%0D%0A%0D%0A",c.bounds[2],c.bounds[3],c.out(),c.rate,c.seconds);
+    let url=format!("mailto:g1.switchh@gmail.com?subject=DDClip%200.29%20Rust%20Rust&body={}x{}%20%7C%20{}%20FPS%20%7C%20{}%20Mbps%20%7C%20{}%20s%0D%0A%0D%0A",c.bounds[2],c.bounds[3],c.out(),c.rate,c.seconds);
     unsafe {
         ShellExecuteW(
             null_mut(),
@@ -552,6 +552,50 @@ pub fn startup(on: bool) -> bool {
     }
     cmd.status().is_ok_and(|s| s.success())
 }
+// Called on a new media worker thread. Give the shell a single absolute
+// item, avoiding Explorer's command-line parsing of spaces and commas.
+pub fn reveal_clip(path: &Path) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::System::Com::{CoInitialize, CoTaskMemFree, CoUninitialize};
+
+    let Ok(path) = std::path::absolute(path) else {
+        return false;
+    };
+    if !path.is_file() {
+        return false;
+    }
+    let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    unsafe {
+        if CoInitialize(null()) < 0 {
+            return false;
+        }
+        let mut item = null_mut();
+        let parsed = SHParseDisplayName(name.as_ptr(), null_mut(), &mut item, 0, null_mut());
+        let opened = parsed >= 0 && !item.is_null()
+            && SHOpenFolderAndSelectItems(item, 0, null(), 0) >= 0;
+        CoTaskMemFree(item.cast());
+        CoUninitialize();
+        opened
+    }
+}
+
+#[cfg(test)]
+mod reveal_tests {
+    use super::*;
+
+    #[test]
+    fn missing_clip_does_not_open_an_unrelated_folder() {
+        assert!(!reveal_clip(Path::new("missing directory/Клип, 01.mp4")));
+    }
+
+    #[test]
+    #[ignore = "Opens Explorer with DDCLIP_REVEAL_FIXTURE selected"]
+    fn selects_clip_in_explorer() {
+        let file = std::env::var_os("DDCLIP_REVEAL_FIXTURE").unwrap();
+        assert!(reveal_clip(Path::new(&file)));
+    }
+}
+
 pub fn recycle(path: &Path) -> bool {
     unsafe {
         let mut text = wide(&path.to_string_lossy());

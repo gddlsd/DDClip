@@ -187,7 +187,7 @@ fn main() {
     let proxy = el.create_proxy();
     let _ = PROXY.set(proxy.clone());
     let win = WindowBuilder::new()
-        .with_title("DDClip 0.28.5 · Rust Test")
+        .with_title("DDClip 0.29 Rust")
         .with_inner_size(LogicalSize::new(1090., 740.))
         .with_min_inner_size(LogicalSize::new(760., 530.))
         .with_window_icon(Icon::from_path(home().join("DDClip.ico"), None).ok())
@@ -340,6 +340,16 @@ fn main() {
     let mut last_hud = (false, false);
     el.run(move |e, _, flow| {
         *flow = ControlFlow::Wait;
+        let resize_player = || {
+            let size = win.inner_size();
+            if size.width > 0 && size.height > 0 {
+                let _ = views[0].set_bounds(wry::Rect {
+                    position: wry::dpi::PhysicalPosition::new(0,0).into(),
+                    size: wry::dpi::PhysicalSize::new(size.width,size.height).into(),
+                });
+                let _ = views[0].evaluate_script("requestAnimationFrame(scheduleMask)");
+            }
+        };
         let emit = |i: usize, v: &Value| {
             let _ = views[i].evaluate_script(&format!("receive({v})"));
         };
@@ -347,7 +357,7 @@ fn main() {
         let mut reload = false;
         match e {
 Event::WindowEvent{event:WindowEvent::Resized(size),window_id,..} if window_id==win.id()&&visible=>{
-let now=size.width==0||size.height==0||win.is_minimized();if now!=minimized{minimized=now;icon.invalidate();emit(0,&json!({"event":"background","on":now}));if !now{emit(0,&status);if dirty{reload=true}else{emit(0,&library)}}}}
+resize_player();let now=size.width==0||size.height==0||win.is_minimized();if now!=minimized{minimized=now;icon.invalidate();emit(0,&json!({"event":"background","on":now}));if !now{emit(0,&status);if dirty{reload=true}else{emit(0,&library)}}}}
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 window_id,
@@ -454,7 +464,7 @@ else{slide.toggle(&quick,&c,side);}
                         emit(1, &json!({"event":"slide","on":side}));
                     }
                     "floating" if i==1&&side=>{floating=v["on"]==true;slide=Slide::default();quick_bounds(&quick,&c,floating,true);},
-"expand" if i==0 => cinema.set(&win,v["on"]==true),"mask" if i==0=>cinema.mask(&win,&v),
+"expand" if i==0 => {cinema.set(&win,v["on"]==true);resize_player();},"mask" if i==0=>cinema.mask(&win,&v),
                     "refresh" => reload = true,
                     "devices" => {
                         devices = audio::devices();
@@ -469,6 +479,10 @@ else{slide.toggle(&quick,&c,side);}
                             }
                             if side{emit(1,&json!({"event":"files","items":library["items"].as_array().unwrap().iter().take(3).collect::<Vec<_>>()}));}
                         }
+                    }
+                    "exported" => {
+                        emit(0, &v);
+                        if v["ok"] == true { reload = true; }
                     }
                     "saved" | "error" | "empty" => {
                         emit(0, &v);
@@ -543,7 +557,7 @@ Some("latin")=>next.latin=path,Some("cyr")=>next.cyr=path,
                         let _ = fs::create_dir_all(&c.root);
                         let _ = Command::new("explorer.exe").arg(&c.root).spawn();
                     }
-                    "trim" | "rename" | "delete" | "reveal" => media::action(&v, &lib, &proxy),
+                    "trim" | "rename" | "delete" | "reveal" => media::action(&v, &lib, &proxy, c.en),
                     _ => {}
                 }
             }
