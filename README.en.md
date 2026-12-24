@@ -1,4 +1,4 @@
-# DDClip 0.28.5
+# DDClip 0.29 Rust
 
 [Русский](README.md) · **English** · [All changes since 0.25](CHANGELOG.en.md) · [Guide](docs/GUIDE.en.md) · [Build](docs/TECHNICAL.en.md)
 
@@ -10,13 +10,13 @@ Extract the entire folder and run `DDClip.exe`. Requires an NVIDIA GPU with H.26
 
 ![DDClip Home with replay and recent clips](docs/screenshots/home.en.png)
 
-## What changed
+## New in 0.29 Rust
 
-- **No repeated footage.** Set a two-minute replay, save a clip and press the shortcut again 30 seconds later. The second file will be about 30 seconds long.
-- **Alt+Z gives you a cursor.** It appears over the quick panel. Close the panel to return control to the game.
-- **We moved the core from C# to Rust.** Pick one of three recording modes to suit your PC.
-- **We reduced background work.** With both windows hidden, DDClip saves clips without scanning the entire library again. The panel and gallery share a thumbnail cache, and MP4 export runs on a separate thread.
-- **F11 enlarges the video.** The background blurs around the clip. Seeking and both volume controls stay visible.
+- Browse clips with ← and → without losing your filters, volume or expanded view. F11 now centers the video with blurred margins.
+- Trim a highlight and export game audio and mic together in one shareable MP4.
+- The compact three-dot menu now opens beside the clip. Show in folder selects the correct file in Explorer.
+
+Exit the old version from the tray, extract the entire archive and run DDClip.exe. If you use startup and extracted to a different folder, switch startup off and on again in the new version so Windows uses the new path. Your Rust settings and existing clips stay in place.
 
 [Full changelog by version](CHANGELOG.en.md)
 
@@ -37,11 +37,13 @@ Change the three global shortcuts in Settings → Capture & audio. If the NVIDIA
 
 ## Clips and player
 
+Choose Standard, Gaming or Economy. With both windows hidden, saving skips a full library scan. The panel and library share cached thumbnails.
+
 Filter by game, search by name or sort clips by size. The three-dot menu lets you show a file in its folder, rename, trim or delete it.
 
 ![Clip library](docs/screenshots/clips.en.png)
 
-Too loud on the mic? Turn it down or boost the game up to 200%. This only affects playback. Use the scissors to save a new file with both tracks intact.
+Use ← and → to browse. Open Edit, select a range and adjust system and mic levels independently from 0 to 200%. Preview it, then click Save copy. The new Mix MP4 has one stereo track. The original keeps both tracks.
 
 ![Trimming and separate volume controls](docs/screenshots/editor.en.png)
 
@@ -55,4 +57,4 @@ I built this for fun. Make it yours, from shortcuts to fonts. **COMPLETELY FREE*
 
 **The app was coded by Codex Astra 6.3. Bugs happen!** Click the red bug or email me at [g1.switchh@gmail.com](mailto:g1.switchh@gmail.com). Include the game, GPU, display mode and what happened. Check attachments before sending.
 
-_Screenshots show the 0.28.5 interface with demo data._
+_Screenshots show the 0.29 Rust interface with demo data._

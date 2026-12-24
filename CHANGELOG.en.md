@@ -1,8 +1,35 @@
-# DDClip 0.28.5
+# DDClip 0.29 Rust
 
 [Русский](CHANGELOG.md) · **English** · [Home](README.en.md)
 
 Changes since [0.25](https://github.com/gddlsd/DDClip/releases/tag/v0.25). Intermediate version numbers refer to test builds.
+
+## 0.29 Rust - changes since [0.28.5](https://github.com/gddlsd/DDClip/releases/tag/v0.28.5)
+
+Pick a highlight, balance the audio and send friends one ready-to-play MP4. This release brings together three test builds.
+
+### 0.28.6 - playback
+
+- Fixed F11 leaving a small video in the top left of a black window. The player resizes and centers the video with blurred margins. Seeking and both volume controls stay visible. Esc restores the previous size.
+- Click the arrows at the edges of the video or press ← and →. In the library, navigation crosses page boundaries and respects your search, game filter and sort order.
+- Switching clips keeps your volume levels and expanded view. Navigation is hidden while editing to protect the selection.
+
+### 0.28.7 - editing and audio
+
+- The close button moved to the top right and turns red on hover.
+- Drag the two handles, mark the current playback position or enter times in seconds. Check the duration, preview the selected range or reset to the full clip and original levels.
+- Adjust system and microphone levels separately from 0 to 200%. Save copy creates a Mix MP4 alongside the original with one stereo AAC track. A limiter controls loud peaks. Your original keeps its separate tracks.
+- Audio-only edits copy the video without re-encoding. Trimming uses H.264 NVENC. Export runs in the background at below-normal priority.
+- Reopen a Mix copy to trim it or adjust its combined volume. Use the original to rebalance the two sources.
+
+### 0.28.8 - library
+
+- The three-dot menu now opens beside each clip, flipping up when space is tight. The library stays visible. Rename and deletion confirmation are built in. Click the dots again, click outside or press Esc to dismiss.
+- Show in folder now selects the MP4 in Explorer. Fixed paths containing spaces and commas opening Documents instead. If the file is unavailable, DDClip shows an error and refreshes the library.
+
+### Updating
+
+Exit the old version from the tray, extract the entire archive and run DDClip.exe. If you use startup and extracted to a different folder, switch startup off and on again in the new version so Windows uses the new path. Your Rust settings and existing clips stay in place.
 
 ## 0.28.5 - consecutive clips and in-game cursor
 
